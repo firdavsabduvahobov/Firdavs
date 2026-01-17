@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIRDAVS_CORE // NEXT-GEN INTERFACE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00F0FF;
+            --neon-violet: #8B5CFF;
+            --cyber-bg: #030303;
+            --glass-bg: rgba(10, 10, 10, 0.8);
+            --glass-border: rgba(0, 240, 255, 0.2);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--cyber-bg);
+            color: #e0e0e0;
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            perspective: 2000px;
+        }
+
+        /* Overlay Эффекты: Сетка и Шумы */
+        .overlay-effects {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .scanlines {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+            background-size: 100% 4px;
+            opacity: 0.15;
+        }
+
+        .grain {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.05;
+        }
+
+        .cyber-grid {
+            position: fixed;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(var(--glass-border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--glass-border) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.1;
+            z-index: -1;
+            transform: rotateX(60deg);
+            animation: grid-move 60s linear infinite;
+        }
+
+        @keyframes grid-move {
+            from { transform: rotateX(60deg) translateY(0); }
+            to { transform: rotateX(60deg) translateY(60px); }
+        }
+
+        /* 3D Squircle Кнопки */
+        .squircle-btn {
+            position: relative;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 0 rgba(0, 240, 255, 0.1);
+        }
+
+        .squircle-btn:hover {
+            transform: translateY(-8px) scale(1.02) rotateX(10deg);
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 15px 30px rgba(0, 240, 255, 0.2), 0 0 0 1px var(--neon-cyan);
+        }
+
+        .squircle-btn:active {
+            transform: translateY(-2px);
+        }
+
+        /* Glow Эффекты */
+        .glow-text {
+            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        /* Кастомный Курсор */
+        #cursor {
+            width: 10px; height: 10px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px var(--neon-cyan);
+            transition: width 0.3s, height 0.3s, background 0.3s;
+        }
+
+        #cursor-ring {
+            width: 40px; height: 40px;
+            border: 1px solid var(--neon-cyan);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease-out;
+            opacity: 0.5;
+        }
+
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(80px) rotateX(-10deg);
+            filter: blur(15px);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0) rotateX(0);
+            filter: blur(0);
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+</head>
+<body>
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+    
+    <div class="overlay-effects">
+        <div class="scanlines"></div>
+        <div class="grain"></div>
+    </div>
+    
+    <div class="cyber-grid"></div>
+    
+    <div id="root"></div>
+    <script type="module" src="index.tsx"></script>
+    
+    <script>
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-ring');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            ring.animate({
+                left: e.clientX + 'px',
+                top: e.clientY + 'px'
+            }, { duration: 600, fill: "forwards", easing: "ease-out" });
+        });
+
+        document.addEventListener('mousedown', () => {
+            cursor.style.width = '20px';
+            cursor.style.height = '20px';
+            cursor.style.background = '#8B5CFF';
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursor.style.width = '10px';
+            cursor.style.height = '10px';
+            cursor.style.background = '#00F0FF';
+        });
+    </script>
+</body>
+</html>
